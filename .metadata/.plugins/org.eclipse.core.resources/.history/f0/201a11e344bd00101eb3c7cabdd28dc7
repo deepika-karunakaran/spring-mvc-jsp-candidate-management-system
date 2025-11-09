@@ -1,0 +1,19 @@
+<%@page language="java" %>
+
+<html>
+    <head>
+        <link rel="stylesheet" type="text/css" href="style.css">
+    </head>
+    </body>
+        <h2>Deepi's' Courses</h2>
+
+         <form action="addCandidate">
+                <label for="cid">Enter the Candidate's ID' :</label>
+                <input type="text" id=cid" name="cid"><br>
+                <label for="cname">Enter the Candidate's name' :</label>
+                <input type="text" id="cname" name="cname"><br>
+                <input type="submit" value="Submit">
+            </form>
+
+    </body>
+</html>

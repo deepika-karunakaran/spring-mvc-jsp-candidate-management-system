@@ -1,0 +1,8 @@
+<%@ page language="java" %>
+<html>
+<body>
+<h2>Home Page</h2>
+<a href="addNumbers.jsp">Add Numbers</a><br>
+<a href="addCandidate.jsp">Add Candidate</a><br>
+</body>
+</html>

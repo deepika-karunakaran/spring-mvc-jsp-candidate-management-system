@@ -1,0 +1,8 @@
+<%@ page language="java" %>
+<html>
+<body>
+<h2>Welcome to ${course} course</h2>
+<h3>Candidate Details: ${candidate}</h3>
+<a href="/">Back</a>
+</body>
+</html>

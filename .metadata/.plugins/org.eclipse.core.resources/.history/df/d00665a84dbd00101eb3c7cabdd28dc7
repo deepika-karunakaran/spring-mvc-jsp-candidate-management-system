@@ -1,0 +1,489 @@
+# Spring MVC with JSP - Candidate Management System
+
+A simple web application built with Spring MVC and JSP to demonstrate form handling, session management, and the MVC architecture pattern without using a database.
+
+## Project Overview
+
+This application allows users to add candidate information along with their marks in 5 subjects, calculates the total and percentage, and displays the results.
+
+## Technologies Used
+
+- **Spring Boot** - Framework for building the application
+- **Spring MVC** - Web framework for handling HTTP requests
+- **JSP (JavaServer Pages)** - View layer for rendering HTML
+- **Jakarta Servlet API** - For session management
+- **CSS** - For styling the user interface
+
+---
+
+## Spring MVC Architecture
+
+### How Spring MVC Works
+
+```
+User Request → DispatcherServlet → Controller → Service/Logic → Model → View (JSP) → Response
+```
+
+1. **DispatcherServlet**: Front controller that receives all requests
+2. **Controller**: Handles the request and processes business logic
+3. **Model**: Holds the data to be displayed
+4. **View (JSP)**: Renders the final HTML response
+5. **ViewResolver**: Resolves the logical view name to actual JSP file
+
+---
+
+## Annotations Explained
+
+### 1. `@Controller`
+
+```java
+@Controller
+public class HomeController {
+    // controller methods
+}
+```
+
+**Purpose**: Marks a class as a Spring MVC controller that handles web requests.
+
+**How it works**: 
+- Spring automatically detects classes annotated with `@Controller` during component scanning
+- Converts the class into a bean managed by Spring's IoC container
+- Enables the class to handle HTTP requests and return views
+
+---
+
+### 2. `@RequestMapping`
+
+```java
+@RequestMapping("/")
+public String home() {
+    return "index";
+}
+```
+
+**Purpose**: Maps HTTP requests to specific handler methods.
+
+**How it works**:
+- Can be used at class level (to map base URL) or method level
+- Supports different HTTP methods (GET, POST, PUT, DELETE)
+- The value "/" means this method handles requests to the root URL
+- Returns a view name ("index" → resolves to index.jsp)
+
+**Attributes**:
+- `value` or `path`: URL pattern
+- `method`: HTTP method (GET, POST, etc.)
+- `params`: Required request parameters
+- `headers`: Required headers
+
+---
+
+### 3. `@GetMapping`
+
+```java
+@GetMapping("/addCandidate")
+public String showAddCandidateForm() {
+    return "addCandidate";
+}
+```
+
+**Purpose**: Shortcut for `@RequestMapping(method = RequestMethod.GET)`
+
+**How it works**:
+- Handles HTTP GET requests specifically
+- Used when you want to display a page or retrieve data
+- More readable and concise than `@RequestMapping`
+- In our app: Shows the form to add candidate details
+
+**When to use**: Fetching/displaying data, showing forms, safe operations
+
+---
+
+### 4. `@PostMapping`
+
+```java
+@PostMapping("/addCandidate")
+public String addCandidate(@RequestParam("cid") int cid, ...) {
+    // process form data
+    return "candidateResult";
+}
+```
+
+**Purpose**: Shortcut for `@RequestMapping(method = RequestMethod.POST)`
+
+**How it works**:
+- Handles HTTP POST requests specifically
+- Used when submitting forms or modifying data
+- More secure for sensitive data (not visible in URL)
+- In our app: Processes the submitted candidate form
+
+**When to use**: Form submissions, creating/updating data, non-idempotent operations
+
+---
+
+### 5. `@RequestParam`
+
+```java
+public String addCandidate(@RequestParam("cid") int cid,
+                          @RequestParam("cname") String cname,
+                          @RequestParam("mark1") int mark1) {
+    // use parameters
+}
+```
+
+**Purpose**: Binds HTTP request parameters to method arguments.
+
+**How it works**:
+- Extracts data from query strings (GET) or form data (POST)
+- Automatically converts String values to the specified type (int, String, etc.)
+- The name in quotes must match the form input name
+
+**Example**:
+```html
+<input type="text" name="cid">
+```
+Maps to:
+```java
+@RequestParam("cid") int cid
+```
+
+**Attributes**:
+- `value` or `name`: Parameter name
+- `required`: Whether parameter is mandatory (default: true)
+- `defaultValue`: Default value if parameter is missing
+
+**Example with optional parameters**:
+```java
+@RequestParam(value = "page", defaultValue = "1") int page
+```
+
+---
+
+### 6. `@ModelAttribute`
+
+```java
+@ModelAttribute("course")
+public String course() {
+    return "Java";
+}
+```
+
+**Purpose**: Adds attributes to the model that are available to all views.
+
+**How it works**:
+- Method-level: Automatically called before any request handler
+- Adds data to the Model that can be accessed in JSP
+- Available across all views rendered by this controller
+- In our app: Adds "course" attribute with value "Java" to all views
+
+**Usage in JSP**:
+```jsp
+<h2>Welcome to ${course} Course</h2>
+```
+
+**Can also be used at parameter level**:
+```java
+public String processForm(@ModelAttribute Candidate candidate) {
+    // Automatically binds form data to Candidate object
+}
+```
+
+---
+
+## Model Object Explained
+
+### What is Model?
+
+```java
+public String addCandidate(..., Model model) {
+    model.addAttribute("candidate", candidate);
+    model.addAttribute("total", total);
+    return "candidateResult";
+}
+```
+
+**Purpose**: Container for data that needs to be passed from Controller to View.
+
+**How it works**:
+- Spring automatically injects Model object into handler methods
+- Use `addAttribute(key, value)` to add data
+- Data is accessible in JSP using EL (Expression Language): `${key}`
+
+**Example**:
+```java
+model.addAttribute("total", 450);
+```
+Accessible in JSP as:
+```jsp
+<p>Total Marks: ${total}</p>
+```
+
+---
+
+## Session Management
+
+### HttpSession
+
+```java
+public String addCandidate(..., HttpSession session) {
+    session.setAttribute("candidate", candidate);
+}
+```
+
+**Purpose**: Stores data that persists across multiple requests for the same user.
+
+**How it works**:
+- Spring automatically injects HttpSession object
+- Data stored in session remains available until session expires or is invalidated
+- Different from Model (which is request-scoped)
+
+**Difference between Model and Session**:
+- **Model**: Data available only for current request
+- **Session**: Data available across multiple requests until session ends
+
+---
+
+## Application Flow
+
+### 1. Home Page (index.jsp)
+```
+User visits "/" → HomeController.home() → returns "index" → index.jsp rendered
+```
+
+### 2. Show Add Candidate Form
+```
+User clicks "Add Candidate" → GET /addCandidate 
+→ HomeController.showAddCandidateForm() 
+→ returns "addCandidate" 
+→ addCandidate.jsp rendered with empty form
+```
+
+### 3. Submit Candidate Data
+```
+User fills form and clicks Submit → POST /addCandidate with form data
+→ HomeController.addCandidate() 
+→ @RequestParam binds form fields to method parameters
+→ Creates Candidate object
+→ Calculates total and percentage
+→ Adds data to Model and Session
+→ returns "candidateResult"
+→ candidateResult.jsp rendered with candidate details
+```
+
+---
+
+## Code Breakdown
+
+### Controller Method Anatomy
+
+```java
+@PostMapping("/addCandidate")  // 1. Handles POST requests to /addCandidate
+public String addCandidate(    // 2. Method name (can be anything)
+    @RequestParam("cid") int cid,  // 3. Extract form parameter "cid"
+    @RequestParam("cname") String cname,
+    @RequestParam("mark1") int mark1,
+    Model model,               // 4. Spring injects Model
+    HttpSession session) {     // 5. Spring injects Session
+    
+    // 6. Business Logic
+    Candidate candidate = new Candidate();
+    candidate.setCid(cid);
+    candidate.setCname(cname);
+    candidate.setMark1(mark1);
+    
+    int total = mark1 + mark2 + mark3 + mark4 + mark5;
+    double percentage = total / 5.0;
+    
+    // 7. Add data to Model (for current request)
+    model.addAttribute("candidate", candidate);
+    model.addAttribute("total", total);
+    model.addAttribute("percentage", percentage);
+    
+    // 8. Store in Session (persists across requests)
+    session.setAttribute("candidate", candidate);
+    
+    // 9. Return logical view name (resolves to candidateResult.jsp)
+    return "candidateResult";
+}
+```
+
+---
+
+## JSP Expression Language (EL)
+
+### Accessing Model Attributes
+
+```jsp
+<!-- Accessing simple values -->
+<p>Total: ${total}</p>
+<p>Percentage: ${percentage}%</p>
+
+<!-- Accessing object properties -->
+<p>ID: ${candidate.cid}</p>
+<p>Name: ${candidate.cname}</p>
+<p>Mark 1: ${candidate.mark1}</p>
+
+<!-- Accessing @ModelAttribute -->
+<h2>Welcome to ${course} Course</h2>
+```
+
+**How it works**:
+- `${}` is EL syntax for accessing data
+- Spring automatically makes Model attributes available to JSP
+- Calls getter methods: `${candidate.cid}` → `candidate.getCid()`
+
+---
+
+## View Resolution
+
+### How Spring Resolves View Names
+
+**application.properties** (or application.yml):
+```properties
+spring.mvc.view.prefix=/WEB-INF/views/
+spring.mvc.view.suffix=.jsp
+```
+
+**Resolution Process**:
+```
+Controller returns "index" 
+→ ViewResolver adds prefix and suffix
+→ /WEB-INF/views/index.jsp
+```
+
+**Our Project Structure**:
+```
+src/main/webapp/
+├── WEB-INF/
+│   └── views/
+│       ├── index.jsp
+│       ├── addCandidate.jsp
+│       └── candidateResult.jsp
+└── css/
+    └── style.css
+```
+
+---
+
+## Key Differences
+
+### @RequestMapping vs @GetMapping/@PostMapping
+
+| Feature | @RequestMapping | @GetMapping/@PostMapping |
+|---------|----------------|-------------------------|
+| HTTP Methods | All methods by default | Specific method only |
+| Readability | Less clear | More explicit |
+| Usage | Generic mapping | Recommended for REST |
+
+### Model vs Session
+
+| Feature | Model | Session |
+|---------|-------|---------|
+| Scope | Single request | Multiple requests |
+| Storage | Request attributes | Server memory |
+| Usage | Pass data to view | Store user-specific data |
+| Lifecycle | Ends after response | Ends on timeout/logout |
+
+---
+
+## Running the Application
+
+1. **Clone the repository**
+```bash
+git clone <repository-url>
+cd candidate-management
+```
+
+2. **Run the application**
+```bash
+./mvnw spring-boot:run
+```
+
+3. **Access the application**
+```
+http://localhost:8080/
+```
+
+---
+
+## Project Structure
+
+```
+src/
+├── main/
+│   ├── java/
+│   │   └── com/springboot/demo/
+│   │       ├── HomeController.java
+│   │       └── Candidate.java
+│   └── webapp/
+│       ├── WEB-INF/
+│       │   └── views/
+│       │       ├── index.jsp
+│       │       ├── addCandidate.jsp
+│       │       └── candidateResult.jsp
+│       └── css/
+│           └── style.css
+└── pom.xml
+```
+
+---
+
+## Dependencies Required (pom.xml)
+
+```xml
+<dependencies>
+    <!-- Spring Boot Starter Web -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    
+    <!-- Tomcat Embed Jasper for JSP -->
+    <dependency>
+        <groupId>org.apache.tomcat.embed</groupId>
+        <artifactId>tomcat-embed-jasper</artifactId>
+    </dependency>
+    
+    <!-- JSTL -->
+    <dependency>
+        <groupId>jakarta.servlet.jsp.jstl</groupId>
+        <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+    </dependency>
+</dependencies>
+```
+
+---
+
+## Learning Outcomes
+
+By building this project, you learn:
+
+1. ✅ How Spring MVC architecture works
+2. ✅ Difference between GET and POST requests
+3. ✅ How to map URLs to controller methods
+4. ✅ How to extract form data using @RequestParam
+5. ✅ How to pass data from Controller to View
+6. ✅ Difference between Model and Session
+7. ✅ How to work with JSP and Expression Language
+8. ✅ Form handling in Spring MVC
+9. ✅ Basic session management
+
+---
+
+## Future Enhancements
+
+- Add form validation using Bean Validation
+- Implement database connectivity with Spring Data JPA
+- Add exception handling with @ControllerAdvice
+- Create RESTful APIs for the same functionality
+- Add unit tests with MockMvc
+- Implement pagination for candidate lists
+
+---
+
+## Author
+
+Deepi's Course - Spring MVC Tutorial
+
+## License
+
+This project is for educational purposes.

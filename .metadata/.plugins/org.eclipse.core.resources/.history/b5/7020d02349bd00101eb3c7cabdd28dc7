@@ -1,0 +1,12 @@
+<%@ page language="java" %>
+<html>
+<body>
+<h2>Add Candidate</h2>
+<form action="addCandidate">
+Candidate ID: <input type="text" name="cid"><br>
+Candidate Name: <input type="text" name="cname"><br>
+<a href="marks.jsp">Add Marks</a><br>
+<input type="submit" value="Submit">
+</form>
+</body>
+</html>
